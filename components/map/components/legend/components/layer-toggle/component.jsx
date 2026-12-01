@@ -79,6 +79,7 @@ class LayerToggle extends PureComponent {
                   (a) =>
                     a.textTooltip && (
                       <Tooltip
+                        key={a.textTooltip}
                         theme="tip"
                         arrow
                         position="top"

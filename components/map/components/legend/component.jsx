@@ -256,6 +256,7 @@ const MapLegend = ({
                 {alerts &&
                   alerts.map((a) => (
                     <WidgetAlert
+                      key={a.text}
                       locationType="map"
                       alert={{
                         ...a,
