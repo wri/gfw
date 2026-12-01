@@ -48,7 +48,7 @@ class PieChartLegend extends PureComponent {
           )}
         >
           {Object.entries(groupedItems).map(([category, categoryItems]) => (
-            <div className="legend-group">
+            <div key={category} className="legend-group">
               <h2 className="legend-group-title">{category}</h2>
               <ul
                 className={cx(
