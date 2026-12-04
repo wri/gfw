@@ -3,7 +3,6 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import GnwAnnouncementBanner, {
   BANNER_VERSION,
   STORAGE_KEY,
-  DISMISS_DURATION_MS,
 } from '../component';
 
 const mockRouter = { pathname: '/' };
@@ -24,9 +23,6 @@ const QUESTIONS = [
   ],
 ];
 
-const storeDismissal = (dismissal) =>
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(dismissal));
-
 const getBanner = () =>
   screen.queryByRole('region', {
     name: 'Global Nature Watch Horizon announcement',
@@ -46,10 +42,9 @@ describe('GnwAnnouncementBanner', () => {
     jest.restoreAllMocks();
   });
 
-  it('renders the sentence, the button, the rename link and the questions', () => {
+  it('renders the sentence, the rename link, the questions and five links', () => {
     render(<GnwAnnouncementBanner />);
 
-    expect(getBanner()).toBeInTheDocument();
     expect(
       screen.getByText('Meet Global Nature Watch Horizon,')
     ).toBeInTheDocument();
@@ -63,35 +58,23 @@ describe('GnwAnnouncementBanner', () => {
     expect(screen.getAllByRole('link')).toHaveLength(5);
   });
 
-  it('opens the empty Horizon chat from the button', () => {
+  it.each([
+    ['Try the preview', undefined, 'try-preview'],
+    ...QUESTIONS.map(([question, content]) => [question, question, content]),
+  ])('links "%s" to Horizon with the right query', (name, prompt, content) => {
     render(<GnwAnnouncementBanner />);
-    const url = getLinkUrl('Try the preview');
+    const url = getLinkUrl(name);
 
-    expect(`${url.origin}${url.pathname}`).toBe(
-      'https://horizon.globalnaturewatch.org/app'
-    );
-    expect(url.searchParams.has('prompt')).toBe(false);
-    expect(url.searchParams.get('utm_source')).toBe('gfw');
-    expect(url.searchParams.get('utm_medium')).toBe('banner');
-    expect(url.searchParams.get('utm_campaign')).toBe('horizon-banner');
-    expect(url.searchParams.get('utm_content')).toBe('try-preview');
+    expect(url.origin).toBe('https://horizon.globalnaturewatch.org');
+    expect(url.pathname).toBe('/app');
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      ...(prompt && { prompt }),
+      utm_source: 'gfw',
+      utm_medium: 'banner',
+      utm_campaign: 'horizon-banner',
+      utm_content: content,
+    });
   });
-
-  it.each(QUESTIONS)(
-    'loads "%s" in Horizon with utm_content %s',
-    (question, content) => {
-      render(<GnwAnnouncementBanner />);
-      const url = getLinkUrl(question);
-
-      expect(`${url.origin}${url.pathname}`).toBe(
-        'https://horizon.globalnaturewatch.org/app'
-      );
-      expect(url.searchParams.get('prompt')).toBe(question);
-      expect(url.searchParams.get('utm_medium')).toBe('banner');
-      expect(url.searchParams.get('utm_campaign')).toBe('horizon-banner');
-      expect(url.searchParams.get('utm_content')).toBe(content);
-    }
-  );
 
   it('opens every link in a new tab', () => {
     render(<GnwAnnouncementBanner />);
@@ -117,46 +100,42 @@ describe('GnwAnnouncementBanner', () => {
     'stays hidden on %s for a dismissal less than 14 days old',
     (pathname) => {
       mockRouter.pathname = pathname;
-      storeDismissal({
-        version: BANNER_VERSION,
-        dismissedAt: NOW - 13 * DAY_MS,
-      });
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          version: BANNER_VERSION,
+          dismissedAt: NOW - 13 * DAY_MS,
+        })
+      );
       render(<GnwAnnouncementBanner />);
 
       expect(getBanner()).not.toBeInTheDocument();
     }
   );
 
-  it('shows again once the dismissal is 14 days old', () => {
+  it.each([
+    [
+      'the dismissal is 14 days old',
+      STORAGE_KEY,
+      JSON.stringify({
+        version: BANNER_VERSION,
+        dismissedAt: NOW - 14 * DAY_MS,
+      }),
+    ],
+    [
+      'the dismissal was for another version',
+      STORAGE_KEY,
+      JSON.stringify({ version: 'an-older-copy', dismissedAt: NOW - DAY_MS }),
+    ],
+    [
+      'only the old rename banner was dismissed',
+      'gnwAnnouncementBannerDismissed',
+      'true',
+    ],
+    ['the stored dismissal cannot be read', STORAGE_KEY, 'not json'],
+  ])('shows again when %s', (label, key, value) => {
     mockRouter.pathname = '/map';
-    storeDismissal({
-      version: BANNER_VERSION,
-      dismissedAt: NOW - DISMISS_DURATION_MS,
-    });
-    render(<GnwAnnouncementBanner />);
-
-    expect(getBanner()).toBeInTheDocument();
-  });
-
-  it('shows again when the dismissal was for another version', () => {
-    mockRouter.pathname = '/map';
-    storeDismissal({ version: 'an-older-copy', dismissedAt: NOW - DAY_MS });
-    render(<GnwAnnouncementBanner />);
-
-    expect(getBanner()).toBeInTheDocument();
-  });
-
-  it('ignores a dismissal of the old rename banner', () => {
-    mockRouter.pathname = '/map';
-    localStorage.setItem('gnwAnnouncementBannerDismissed', 'true');
-    render(<GnwAnnouncementBanner />);
-
-    expect(getBanner()).toBeInTheDocument();
-  });
-
-  it('shows when the stored dismissal cannot be read', () => {
-    mockRouter.pathname = '/map';
-    localStorage.setItem(STORAGE_KEY, 'not json');
+    localStorage.setItem(key, value);
     render(<GnwAnnouncementBanner />);
 
     expect(getBanner()).toBeInTheDocument();

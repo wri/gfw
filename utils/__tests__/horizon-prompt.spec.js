@@ -6,41 +6,13 @@ import {
 import {
   HORIZON_APP_URL,
   HORIZON_DATASET_NAMES,
-  getHorizonUrl,
   getHorizonPromptUrl,
   getHorizonDashboardPromptUrl,
   getHorizonDashboardLink,
 } from '../horizon-prompt';
 
 describe('utils/horizon-prompt', () => {
-  describe('getHorizonUrl', () => {
-    it('opens the empty chat when there is no prompt', () => {
-      const url = new URL(
-        getHorizonUrl(null, { medium: 'banner', campaign: 'horizon-banner' })
-      );
-
-      expect(`${url.origin}${url.pathname}`).toBe(HORIZON_APP_URL);
-      expect(url.searchParams.has('prompt')).toBe(false);
-      expect(url.searchParams.get('utm_source')).toBe('gfw');
-    });
-
-    it('tags utm_content when given', () => {
-      const url = new URL(
-        getHorizonUrl('How has grassland changed in Mongolia?', {
-          medium: 'banner',
-          campaign: 'horizon-banner',
-          content: 'ask-grassland-mongolia',
-        })
-      );
-
-      expect(url.searchParams.get('prompt')).toBe(
-        'How has grassland changed in Mongolia?'
-      );
-      expect(url.searchParams.get('utm_content')).toBe(
-        'ask-grassland-mongolia'
-      );
-    });
-
+  describe('existing links', () => {
     it('keeps the existing links free of utm_content', () => {
       [
         getHorizonPromptUrl(FOREST_LOSS_DATASET),
