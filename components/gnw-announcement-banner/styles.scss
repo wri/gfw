@@ -9,7 +9,6 @@ $banner-button-color: #1f5ae0;
   position: relative;
   width: 100%;
   padding: rem(14px) rem(52px) rem(14px) $mobile-gutter;
-  font-family: $font-family-1;
   background-color: $banner-background;
 
   @media screen and (min-width: $screen-m) {
@@ -43,14 +42,10 @@ $banner-button-color: #1f5ae0;
   }
 
   .banner-text {
-    margin: 0;
+    flex: auto;
     font-size: rem(15px);
     line-height: 1.45;
     color: $banner-text-color;
-
-    @media screen and (min-width: $screen-m) {
-      flex: 1 1 auto;
-    }
 
     strong {
       font-weight: 600;

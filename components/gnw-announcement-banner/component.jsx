@@ -6,25 +6,18 @@ import cx from 'classnames';
 import Icon from 'components/ui/icon';
 
 import { GNW_ANNOUNCEMENT_URL } from 'utils/external-links';
-import { getHorizonUrl } from 'utils/horizon-prompt';
+import { getHorizonBannerUrl } from 'utils/horizon-prompt';
 
 import closeIcon from 'assets/icons/close.svg?sprite';
 
-// Bump with every copy change: a dismissal only hides the copy it was made on.
+// A dismissal only hides the copy it was made on, so a copy change needs only
+// a BANNER_VERSION bump, not a new key. The version check is also what stops
+// older dismissals counting, including the old rename banner's stored 'true'.
 export const BANNER_VERSION = 'horizon-2026-12';
-// A new key, so a dismissal of the old rename banner does not hide this one.
 export const STORAGE_KEY = 'gnwHorizonBannerDismissal';
-export const DISMISS_DURATION_MS = 14 * 24 * 60 * 60 * 1000;
+const DISMISS_DURATION_MS = 14 * 24 * 60 * 60 * 1000;
 
-// Each link has its own utm_content so clicks on each can be compared.
-const getBannerUrl = (prompt, content) =>
-  getHorizonUrl(prompt, {
-    medium: 'banner',
-    campaign: 'horizon-banner',
-    content,
-  });
-
-const TRY_PREVIEW_URL = getBannerUrl(null, 'try-preview');
+const TRY_PREVIEW_URL = getHorizonBannerUrl('try-preview');
 
 const QUESTIONS = [
   {
@@ -39,7 +32,10 @@ const QUESTIONS = [
     text: 'Analyze recent disturbances in Kalimantan, Indonesia',
     content: 'ask-disturbances-kalimantan',
   },
-].map(({ text, content }) => ({ text, url: getBannerUrl(text, content) }));
+].map(({ text, content }) => ({
+  text,
+  url: getHorizonBannerUrl(content, text),
+}));
 
 // Storage that cannot be read or parsed counts as not dismissed: an error in
 // an effect would unmount the whole page, and showing the banner is harmless.
@@ -51,7 +47,7 @@ const isDismissed = () => {
       version === BANNER_VERSION &&
       Date.now() - dismissedAt < DISMISS_DURATION_MS
     );
-  } catch (error) {
+  } catch {
     return false;
   }
 };
@@ -61,7 +57,7 @@ const GnwAnnouncementBanner = ({ className }) => {
   // The homepage server-renders the banner so it does not shift the page for
   // most visitors; other pages wait for the check so a dismissed banner never
   // flashes there.
-  const [visible, setVisible] = useState(pathname === '/' ? true : null);
+  const [visible, setVisible] = useState(pathname === '/');
 
   useEffect(() => {
     setVisible(!isDismissed());
