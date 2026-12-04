@@ -12,6 +12,22 @@ import {
 } from '../horizon-prompt';
 
 describe('utils/horizon-prompt', () => {
+  describe('existing links', () => {
+    it('keeps the existing links free of utm_content', () => {
+      [
+        getHorizonPromptUrl(FOREST_LOSS_DATASET),
+        getHorizonDashboardPromptUrl('Pará, Brazil'),
+      ].forEach((link) => {
+        expect([...new URL(link).searchParams.keys()]).toEqual([
+          'prompt',
+          'utm_source',
+          'utm_medium',
+          'utm_campaign',
+        ]);
+      });
+    });
+  });
+
   describe('getHorizonPromptUrl', () => {
     it('links a supported dataset to the Horizon app', () => {
       const url = new URL(getHorizonPromptUrl(FOREST_LOSS_DATASET));

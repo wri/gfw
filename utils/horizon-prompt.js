@@ -28,12 +28,16 @@ export const HORIZON_DATASET_NAMES = {
   [CARBON_FLUX_DATASET]: 'Forest greenhouse gas net flux',
 };
 
-const getHorizonUrl = (prompt, { medium, campaign }) => {
+// Without a prompt the link opens Horizon's empty chat. utm_content tells apart
+// the links of one campaign. Both are left out when not given, so the existing
+// links keep their URLs.
+const getHorizonUrl = (prompt, { medium, campaign, content }) => {
   const params = new URLSearchParams({
-    prompt,
+    ...(prompt && { prompt }),
     utm_source: 'gfw',
     utm_medium: medium,
     utm_campaign: campaign,
+    ...(content && { utm_content: content }),
   });
   return `${HORIZON_APP_URL}?${params}`;
 };
@@ -74,6 +78,17 @@ export const getHorizonDashboardPrompt = (areaName) => {
 
   return `Walk me through a quick tutorial on building a dashboard in Global Nature Watch Horizon${forArea}. Create it straight away, then show me how to build it up. ${selectArea}, create a dashboard for it and add one short text note to the dashboard, without figures, that welcomes me and explains how to add analyses, map layers and notes, using these example prompts word for word: ${firstPrompt}, "Add the tree cover loss layer to my dashboard" and "Add a note to my dashboard summarising the chart". In your reply, say in two or three short sentences that the dashboard is ready and what the note explains, then suggest my first prompt: ${firstPrompt}.`;
 };
+
+/**
+ * The Horizon link for a site banner link. Each link has its own utm_content
+ * so clicks can be compared; with no prompt it opens the empty chat.
+ */
+export const getHorizonBannerUrl = (content, prompt) =>
+  getHorizonUrl(prompt, {
+    medium: 'banner',
+    campaign: 'horizon-banner',
+    content,
+  });
 
 /**
  * The Horizon link for a GFW dashboard. areaName lists the admin levels from
