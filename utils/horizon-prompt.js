@@ -28,12 +28,16 @@ export const HORIZON_DATASET_NAMES = {
   [CARBON_FLUX_DATASET]: 'Forest greenhouse gas net flux',
 };
 
-const getHorizonUrl = (prompt, { medium, campaign }) => {
+// Without a prompt the link opens Horizon's empty chat. utm_content tells apart
+// the links of one campaign. Both are left out when not given, so the existing
+// links keep their URLs.
+export const getHorizonUrl = (prompt, { medium, campaign, content }) => {
   const params = new URLSearchParams({
-    prompt,
+    ...(prompt && { prompt }),
     utm_source: 'gfw',
     utm_medium: medium,
     utm_campaign: campaign,
+    ...(content && { utm_content: content }),
   });
   return `${HORIZON_APP_URL}?${params}`;
 };
