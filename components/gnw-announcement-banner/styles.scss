@@ -1,104 +1,159 @@
 @import '~styles/settings.scss';
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@600&display=swap');
 
-$banner-text-color: #131619;
-$banner-link-color: #0049aa;
+$banner-background: #0f2747;
+$banner-text-color: #dfe7f3;
+$banner-muted-color: #c9d6ea;
+$banner-button-color: #1f5ae0;
 
 .c-gnw-announcement-banner {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: rem(16px);
+  position: relative;
   width: 100%;
-  padding: rem(8px) rem(16px);
-  background-color: #f7fbd9;
-  border: 1px solid #c3d16f;
+  padding: rem(14px) rem(52px) rem(14px) $mobile-gutter;
+  font-family: $font-family-1;
+  background-color: $banner-background;
 
-  .banner-content {
-    display: flex;
-    align-items: flex-start;
-    gap: rem(6px);
-    flex: 1;
-    min-width: 0;
+  @media screen and (min-width: $screen-m) {
+    padding: rem(14px) rem(64px) rem(14px) $desktop-gutter;
   }
 
-  .tree-icon {
-    flex-shrink: 0;
-    width: rem(18px);
-    height: rem(18px);
-    margin-top: rem(2px);
+  // The site's reset removes button outlines, and the default ring is hard to
+  // see on navy.
+  a:focus-visible,
+  .banner-dismiss:focus-visible {
+    outline: 2px solid $white;
+    outline-offset: 2px;
+  }
+
+  .banner-content {
+    max-width: rem(1060px);
+    margin: 0 auto;
+  }
+
+  .banner-main {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: rem(12px);
+
+    @media screen and (min-width: $screen-m) {
+      flex-direction: row;
+      align-items: center;
+      gap: rem(18px);
+    }
   }
 
   .banner-text {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .banner-title {
-    margin: 0 0 rem(4px);
-    font-family: 'IBM Plex Sans', sans-serif;
-    font-size: rem(14px);
-    font-weight: 600;
-    line-height: rem(20px);
-    letter-spacing: 0;
-    color: $banner-text-color;
-  }
-
-  .banner-description {
     margin: 0;
-    font-family: $font-family-1;
-    font-size: $font-size-xs;
-    font-weight: 400;
-    line-height: 1.5;
-    letter-spacing: normal;
+    font-size: rem(15px);
+    line-height: 1.45;
     color: $banner-text-color;
-  }
 
-  .banner-link {
-    display: inline-flex;
-    align-items: center;
-    gap: rem(4px);
-    margin-top: rem(4px);
-    font-family: $font-family-1;
-    font-size: rem(12px);
-    font-weight: 400;
-    line-height: rem(16px);
-    letter-spacing: 0;
-    color: $banner-link-color;
-    text-decoration: underline;
-    text-decoration-style: solid;
-
-    &:hover {
-      color: darken($banner-link-color, 10%);
+    @media screen and (min-width: $screen-m) {
+      flex: 1 1 auto;
     }
 
-    .union-icon {
-      width: rem(13px);
-      height: rem(13px);
-      fill: currentColor;
+    strong {
+      font-weight: 600;
+      color: $white;
+    }
+  }
+
+  .banner-actions {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: rem(10px) rem(18px);
+  }
+
+  .banner-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: rem(44px);
+    padding: 0 rem(18px);
+    border-radius: rem(6px);
+    font-size: rem(15px);
+    font-weight: 600;
+    color: $white;
+    white-space: nowrap;
+    background-color: $banner-button-color;
+
+    &:hover {
+      background-color: darken($banner-button-color, 8%);
+    }
+  }
+
+  .banner-rename-link {
+    font-size: rem(13px);
+    color: $banner-muted-color;
+    text-decoration: underline;
+    white-space: nowrap;
+
+    &:hover {
+      color: $white;
+    }
+  }
+
+  // The example questions are too long for small screens, which keep only the
+  // sentence and its links.
+  .banner-questions {
+    display: none;
+
+    @media screen and (min-width: $screen-m) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: rem(8px);
+      margin-top: rem(10px);
+      font-size: rem(13px);
+      color: $banner-muted-color;
+    }
+  }
+
+  .banner-question {
+    display: inline-flex;
+    align-items: center;
+    min-height: rem(32px);
+    padding: 0 rem(12px);
+    border: 1px solid rgba($white, 0.3);
+    border-radius: rem(999px);
+    color: $white;
+
+    &:hover {
+      border-color: $white;
     }
   }
 
   .banner-dismiss {
+    position: absolute;
+    top: rem(4px);
+    right: rem(4px);
     display: flex;
-    flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: rem(32px);
-    height: rem(32px);
+    width: rem(44px);
+    height: rem(44px);
     padding: 0;
     border: 0;
     background: transparent;
     cursor: pointer;
 
+    // On small screens the banner is tall, so the button stays by the first
+    // line instead of the middle.
+    @media screen and (min-width: $screen-m) {
+      top: 50%;
+      right: rem(12px);
+      transform: translateY(-50%);
+    }
+
     .close-icon {
       width: rem(14px);
       height: rem(14px);
-      fill: $slate;
+      fill: $banner-muted-color;
     }
 
     &:hover .close-icon {
-      fill: $slate-light;
+      fill: $white;
     }
   }
 }
