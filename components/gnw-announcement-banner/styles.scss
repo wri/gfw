@@ -47,7 +47,10 @@ $banner-button-color: #1f5ae0;
     line-height: 1.45;
     color: $banner-text-color;
 
+    // In one line the sentence wrapped by a word or two beside the button, so
+    // the name gets a line of its own.
     strong {
+      display: block;
       font-weight: 600;
       color: $white;
     }
