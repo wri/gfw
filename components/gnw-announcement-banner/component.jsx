@@ -84,7 +84,7 @@ const GnwAnnouncementBanner = ({ className }) => {
       <div className="banner-content">
         <div className="banner-main">
           <p className="banner-text">
-            <strong>Meet Global Nature Watch Horizon,</strong> our new product:
+            <strong>Meet Global Nature Watch Horizon,</strong> our new platform:
             understand what&apos;s changing in nature and why, with help from
             AI.
           </p>
