@@ -15,7 +15,10 @@ const NOW = new Date('2026-12-04T12:00:00Z').getTime();
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const QUESTIONS = [
-  ['How has grassland changed in Mongolia?', 'ask-grassland-mongolia'],
+  [
+    'What has caused deforestation in Gabon since 2001?',
+    'ask-deforestation-gabon',
+  ],
   ['Build a monitoring dashboard for Pará, Brazil', 'ask-dashboard-para'],
   [
     'Analyze recent disturbances in Kalimantan, Indonesia',

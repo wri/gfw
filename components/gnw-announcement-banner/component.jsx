@@ -21,8 +21,8 @@ const TRY_PREVIEW_URL = getHorizonBannerUrl('try-preview');
 
 const QUESTIONS = [
   {
-    text: 'How has grassland changed in Mongolia?',
-    content: 'ask-grassland-mongolia',
+    text: 'What has caused deforestation in Gabon since 2001?',
+    content: 'ask-deforestation-gabon',
   },
   {
     text: 'Build a monitoring dashboard for Pará, Brazil',
