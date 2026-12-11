@@ -43,7 +43,7 @@ $banner-button-color: #1f5ae0;
 
   .banner-text {
     flex: auto;
-    font-size: rem(15px);
+    font-size: rem(16px);
     line-height: 1.45;
     color: $banner-text-color;
 
@@ -51,10 +51,19 @@ $banner-button-color: #1f5ae0;
     // the name gets a line of its own. Weight 500 is the heaviest Fira Sans the
     // site loads (pages/_document.js): asked for 600, the browser draws a fake
     // bold, which looks blurred. The button uses 500 for the same reason.
+    // The name is set larger than the button label so the two do not compete;
+    // small screens get 17px so it still fits on one line of a 375px phone.
     strong {
       display: block;
+      margin-bottom: rem(2px);
+      font-size: rem(17px);
       font-weight: 500;
+      line-height: 1.3;
       color: $white;
+
+      @media screen and (min-width: $screen-m) {
+        font-size: rem(20px);
+      }
     }
   }
 
