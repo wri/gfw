@@ -48,10 +48,12 @@ $banner-button-color: #1f5ae0;
     color: $banner-text-color;
 
     // In one line the sentence wrapped by a word or two beside the button, so
-    // the name gets a line of its own.
+    // the name gets a line of its own. Weight 500 is the heaviest Fira Sans the
+    // site loads (pages/_document.js): asked for 600, the browser draws a fake
+    // bold, which looks blurred. The button uses 500 for the same reason.
     strong {
       display: block;
-      font-weight: 600;
+      font-weight: 500;
       color: $white;
     }
   }
@@ -71,7 +73,7 @@ $banner-button-color: #1f5ae0;
     padding: 0 rem(18px);
     border-radius: rem(6px);
     font-size: rem(15px);
-    font-weight: 600;
+    font-weight: 500;
     color: $white;
     white-space: nowrap;
     background-color: $banner-button-color;
