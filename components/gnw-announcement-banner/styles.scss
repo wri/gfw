@@ -66,9 +66,11 @@ $banner-button-color: #1f5ae0;
     gap: rem(10px) rem(18px);
   }
 
+  // A flex box drops the space before the arrow, so the gap puts it back.
   .banner-button {
     display: inline-flex;
     align-items: center;
+    gap: rem(6px);
     min-height: rem(44px);
     padding: 0 rem(18px);
     border-radius: rem(6px);
