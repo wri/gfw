@@ -6,38 +6,72 @@ import cx from 'classnames';
 import Icon from 'components/ui/icon';
 
 import { GNW_ANNOUNCEMENT_URL } from 'utils/external-links';
+import { getHorizonBannerUrl } from 'utils/horizon-prompt';
 
-import treeFillIcon from 'assets/logos/tree-fill.svg?sprite';
-import unionIcon from 'assets/logos/union.svg?sprite';
 import closeIcon from 'assets/icons/close.svg?sprite';
 
-const isServer = typeof window === 'undefined';
-const STORAGE_KEY = 'gnwAnnouncementBannerDismissed';
+// A dismissal only hides the copy it was made on, so a copy change needs only
+// a BANNER_VERSION bump, not a new key. The version check is also what stops
+// older dismissals counting, including the old rename banner's stored 'true'.
+export const BANNER_VERSION = 'horizon-2026-12';
+export const STORAGE_KEY = 'gnwHorizonBannerDismissal';
+const DISMISS_DURATION_MS = 14 * 24 * 60 * 60 * 1000;
+
+const TRY_PREVIEW_URL = getHorizonBannerUrl('try-preview');
+
+const QUESTIONS = [
+  {
+    text: 'What has caused deforestation in Gabon since 2001?',
+    content: 'ask-deforestation-gabon',
+  },
+  {
+    text: 'Build a monitoring dashboard for Pará, Brazil',
+    content: 'ask-dashboard-para',
+  },
+  {
+    text: 'Analyze recent disturbances in Kalimantan, Indonesia',
+    content: 'ask-disturbances-kalimantan',
+  },
+].map(({ text, content }) => ({
+  text,
+  url: getHorizonBannerUrl(content, text),
+}));
+
+// Storage that cannot be read or parsed counts as not dismissed: an error in
+// an effect would unmount the whole page, and showing the banner is harmless.
+const isDismissed = () => {
+  try {
+    const { version, dismissedAt } =
+      JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    return (
+      version === BANNER_VERSION &&
+      Date.now() - dismissedAt < DISMISS_DURATION_MS
+    );
+  } catch {
+    return false;
+  }
+};
 
 const GnwAnnouncementBanner = ({ className }) => {
   const { pathname } = useRouter();
-  const isHomePage = pathname === '/';
-  const [visible, setVisible] = useState(isHomePage ? true : null);
+  // The homepage server-renders the banner so it does not shift the page for
+  // most visitors; other pages wait for the check so a dismissed banner never
+  // flashes there.
+  const [visible, setVisible] = useState(pathname === '/');
 
   useEffect(() => {
-    if (isHomePage) {
-      setVisible(true);
-      return;
-    }
-
-    const isDismissed =
-      !isServer && localStorage.getItem(STORAGE_KEY) === 'true';
-    setVisible(!isDismissed);
-  }, [isHomePage]);
+    setVisible(!isDismissed());
+  }, []);
 
   const handleDismiss = () => {
-    if (!isServer) {
-      localStorage.setItem(STORAGE_KEY, 'true');
-    }
     setVisible(false);
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ version: BANNER_VERSION, dismissedAt: Date.now() })
+    );
   };
 
-  if (visible !== true) {
+  if (!visible) {
     return null;
   }
 
@@ -45,50 +79,57 @@ const GnwAnnouncementBanner = ({ className }) => {
     <div
       className={cx('c-gnw-announcement-banner', className)}
       role="region"
-      aria-label="Global Nature Watch announcement"
+      aria-label="Global Nature Watch Horizon announcement"
     >
       <div className="banner-content">
-        <Icon icon={treeFillIcon} className="tree-icon" />
-        <div className="banner-text">
-          <p className="banner-title">
-            Global Forest Watch is now Global Nature Watch
+        <div className="banner-main">
+          <p className="banner-text">
+            <strong>Meet Global Nature Watch Horizon,</strong> our new platform:
+            understand what&apos;s changing in nature and why, with help from
+            AI.
           </p>
-          <p className="banner-description">
-            A new name for the next chapter of our work — continuing to advance
-            forest monitoring while expanding monitoring coverage and
-            capabilities. Our name has changed, but our commitment remains the
-            same and your workflows will continue to be supported. Check out{' '}
+          <div className="banner-actions">
             <a
-              className="banner-link"
-              href="https://horizon.globalnaturewatch.org/?utm_medium=notification&utm_source=homepage&utm_campaign=gnwannoucement"
+              className="banner-button"
+              href={TRY_PREVIEW_URL}
               target="_blank"
               rel="noopener noreferrer"
             >
-              Global Nature Watch Horizon
-              <Icon icon={unionIcon} className="union-icon" />
+              Try the preview <span aria-hidden="true">→</span>
             </a>
-          </p>
-          <a
-            className="banner-link"
-            href={GNW_ANNOUNCEMENT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Learn More
-            <Icon icon={unionIcon} className="union-icon" />
-          </a>
+            <a
+              className="banner-rename-link"
+              href={GNW_ANNOUNCEMENT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              About our new name
+            </a>
+          </div>
+        </div>
+        <div className="banner-questions">
+          <span>Ask:</span>
+          {QUESTIONS.map(({ text, url }) => (
+            <a
+              key={text}
+              className="banner-question"
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {text}
+            </a>
+          ))}
         </div>
       </div>
-      {!isHomePage && (
-        <button
-          type="button"
-          className="banner-dismiss"
-          onClick={handleDismiss}
-          aria-label="Dismiss announcement"
-        >
-          <Icon icon={closeIcon} className="close-icon" />
-        </button>
-      )}
+      <button
+        type="button"
+        className="banner-dismiss"
+        onClick={handleDismiss}
+        aria-label="Dismiss banner"
+      >
+        <Icon icon={closeIcon} className="close-icon" />
+      </button>
     </div>
   );
 };
